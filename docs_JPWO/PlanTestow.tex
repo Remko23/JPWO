@@ -1,0 +1,465 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, polish, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{polish}
+\babelfont{rm}{Noto Sans}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{secondary}{RGB}{71, 85, 105}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    pdftitle={Plan Testów Systemu ERP}
+}
+
+\setlist[itemize]{label=-}
+
+\title{\textbf{\Large \color{primary} PLAN TESTÓW SYSTEMU ERP}\\[0.5em] \large Wersja 1.1}
+\author{Remigiusz Tomecki \\[0.5em] Kacper Romek}
+\date{16 października 2026 r.}
+
+\begin{document}
+
+\maketitle
+
+\vspace{1em}
+
+\section{Dziennik zmian}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{c c X X}
+\toprule
+\textbf{Wersja} & \textbf{Data} & \textbf{Autor} & \textbf{Opis zmian} \\
+\midrule
+0.1 & 16.10.2026 & Remigiusz Tomecki \newline Kacper Romek & Utworzenie pierwszej wersji Planu Testów dla \texttt{ERPSystem}. \\ \midrule
+1.0 & 28.10.2026 & Remigiusz Tomecki \newline Kacper Romek & Zaktualizowano testy API względem ich faktycznej implementacji. \\ \midrule
+1.1 & 25.11.2026 & Remigiusz Tomecki \newline Kacper Romek & Zaktualizowano testy UI i BDD względem ich faktycznej implementacji. \\ \midrule
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Wstęp}
+
+Niniejszy dokument stanowi \textbf{Plan Testów} dla aplikacji \textbf{ERPSystem} udostępnionej na \href{https://github.com/q86865511/ERPSystem}{repozytorium} .
+
+\subsection*{Cel dokumentu}
+
+Celami dokumentu są:
+\begin{itemize}
+    \item Określenie zakresu, strategii, zasobów oraz harmonogramu działań testowych.
+    \item Zdefiniowanie kryteriów jakościowych oraz kryteriów wejścia i wyjścia, przesłanki ich użycia, a także ryzyka wymagające ciągłego planowania.
+    \item Określenie elementów, cech i zadań testowych
+    \item Zdefiniowanie kto będzie te zadania wykonywał, stopień niezależności testerów, środowisko testowe, techniki projektowania testów.
+\end{itemize}
+
+\section{Terminologia i definicje}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Pojęcie / Skrót} & \textbf{Definicja} \\
+\midrule
+\textbf{System / ERPSystem} & System zintegrowany do zarządzania zasobami przedsiębiorstwa (Enterprise Resource Planning), będący przedmiotem testów. \\
+\textbf{API} & Application Programming Interface - interfejs programistyczny aplikacji (REST API) umożliwiający komunikację między backendem a frontendem/zewnętrznymi systemami. \\
+\textbf{UI / GUI} & Interfejs użytkownika aplikacji. \\
+\textbf{Kryteria Wejścia} & Warunki, które muszą zostać spełnione, aby można było rozpocząć dany etap testów. \\
+\textbf{Kryteria Wyjścia} & Warunki, które muszą zostać spełnione, aby formalnie zakończyć etap testów i uznać go za pomyślny. \\
+\textbf{Defekt / Bug} & Usterka lub niezgodność zachowania systemu z wymaganiami. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Zakres dokumentu}
+\begin{enumerate}
+    \item \textbf{Fazy testów:} Testy integracyjne, testy systemowe (funkcjonalne i niefunkcjonalne) oraz testy odbiorcze.
+    \item \textbf{Komponenty:} Backend (API REST), warstwa bazodanowa, warstwa prezentacji (frontend) oraz moduły dziedzinowe ERP (magazyn, finanse, kadry, sprzedaż, produkcja).
+    \item \textbf{Obszary niefunkcjonalne:} Bezpieczeństwo (uwierzytelnianie, autoryzacja), wydajność podstawowych operacji oraz użyteczność interfejsu (UX/UI).
+\end{enumerate}
+
+\section{Opis testowanego systemu}
+
+Aplikacja \textbf{ERPSystem} to system klasy ERP przeznaczony do kompleksowej obsługi procesów biznesowych przedsiębiorstwa. System opiera się na architekturze klienta-serwera z wydzieloną warstwą bazodanową, biznesową (API) oraz interfejsem użytkownika.
+
+\subsection*{Główne moduły funkcjonalne aplikacji:}
+\begin{enumerate}
+\item \textbf{Moduł Księgi Głównej (\texttt{ledger}):} Prowadzenie księgowości podwójnej, automatyczny silnik księgujący, obsługa okresów fiskalnych, coroczne zamknięcie ksiąg oraz zestawienia obrotów i sald.
+\item \textbf{Moduł Danych Podstawowych (\texttt{masterdata}):} Kartoteki produktów i towarów, baza partnerów handlowych, rejestr magazynów i lokalizacji, konfiguracja reguł księgowania oraz stawek podatkowych.
+\item \textbf{Moduł Magazynowy (\texttt{inventory}):} Rejestracja stanów magazynowych w wycenie średniej ważonej, dwuetapowe przesunięcia towarów, operacje przewartościowania oraz automatyczne uzgadnianie z księgą główną.
+\item \textbf{Moduł Zakupów (\texttt{purchasing}):} Obsługa zamówień do dostawców (PO), dokumenty przyjęcia towaru (GR), rejestracja faktur zakupowych oraz prowadzenie księgi zobowiązań (AP).
+\item \textbf{Moduł Sprzedaży (\texttt{sales}):} Rejestracja zamówień klientów (SO), realizacja wydań i dostaw, wystawianie faktur sprzedażowych, obsługa zwrotów i korekt oraz prowadzenie księgi należności (AR).
+\item \textbf{Moduł Produkcyjny (\texttt{manufacturing}):} Tworzenie jednopoziomowych struktur materiałowych (BOM), obsługa zleceń produkcyjnych, rozliczanie zużycia surowców (WIP) oraz przyjęcie wyrobów gotowych według rzeczywistego kosztu.
+\item \textbf{Moduł Płatności (\texttt{payments}):} Rejestracja przychodzących i wychodzących operacji finansowych oraz rozliczanie i alokacja wpłat z dokumentami handlowymi.
+\item \textbf{Moduł Kadr i Płac (\texttt{hr}):} Baza pracowników i struktura organizacyjna, ewidencja czasu pracy i wniosków urlopowych oraz naliczanie i automatyczne księgowanie list płac.
+\item \textbf{Moduł Raportowy i Analityczny (\texttt{reporting}):} Generowanie sprawozdań finansowych (bilans, RZiS), wskaźniki KPI, analityka trendów oraz automatyczny raport spójności ksiąg (Reconciliation Health-Check).
+\item \textbf{Moduł Tożsamości i Uprawnień (\texttt{iam}):} Uwierzytelnianie użytkowników z użyciem tokenów JWT, kontrola dostępu oparta na rolach (RBAC) oraz rejestracja zdarzeń w dzienniku audytowym.
+\item \textbf{Moduł Asystenta AI (\texttt{assistant}):} Konwersacyjny interfejs w języku naturalnym (ERP Copilot), automatyczne analizy odchyleń i przyczyny błędów oraz przygotowywanie szkiców dokumentów z zatwierdzeniem przez użytkownika.
+\end{enumerate}
+
+\subsection*{Architektura}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{architecture.png}
+    \caption{Architektura systemu}
+\end{figure}
+
+\section{Zakres planowanych testów}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{Poziom testów} & \textbf{Typ testów} & \textbf{Komponenty} & \textbf{Opis} \\
+\midrule
+\textbf{Integracyjne} & Funkcjonalne, API & API + Baza Danych & Weryfikacja poprawności przepływu danych między warstwą logiki a bazą danych. \\ \midrule
+\textbf{Systemowe} & Funkcjonalne & Cały system (E2E) & Weryfikacja pełnych ścieżek biznesowych (np. zamówienie -> faktura -> wydanie). \\ \midrule
+\textbf{Systemowe} & Bezpieczeństwo & API, UI & Weryfikacja autoryzacji, podatności na nieautoryzowany dostęp. \\ \midrule
+\textbf{Systemowe} & Wydajnościowe & REST API, Baza Danych & Testowanie czasu odpowiedzi oraz przepustowości dla wybranych punktów końcowych. \\ \midrule
+\textbf{Odbiorcze} & Użyteczność & GUI / E2E & Weryfikacja systemu z perspektywy końcowego użytkownika biznesowego. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Założenia i ograniczenia}
+
+\subsection*{Założenia:}
+\begin{enumerate}
+    \item System generuje próbne zestawy danych, odzwierciedlające realistyczne dane produkcyjne.
+    \item Testy jednostkowe są wykonywane automatycznie przed przekazaniem kodu do testów systemowych (code coverage $> 70\%$).
+\end{enumerate}
+
+\subsection*{Ograniczenia:}
+\begin{enumerate}
+    \item \textbf{Ograniczenia czasowe:} Czas trwania testów wynosi 10 tygodni.
+    \item \textbf{Ograniczenia sprzętowe:} Brak urządzeń peryferyjnych do testowania 
+    
+\end{enumerate}
+
+\section{Interesariusze i komunikacja}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+\textbf{Osoba} & \textbf{Komunikacja} \\
+\midrule
+Remigiusz Tomecki & Email, Spotkania online, GitHub \\
+Kacper Romek & Email, Spotkania online, GitHub \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Zasady komunikacji:}
+\begin{itemize}
+    \item \textbf{Cotygodniowe spotkanie online:} Wspólna praca nad postępami.
+    \item \textbf{Pokaz postępów:} Co 2-tygodnie w ramach realizacji laboratorium zespół przedstawia rezultaty wykonywanych zadań.
+    \item \textbf{Raportowanie defektów:} Zgłaszanie defektów poprzez GitHub Issues.
+\end{itemize}
+
+\section{Strategia testowania}
+
+\subsection{Podejście do testów}
+Zastosowane zostanie podejście \textbf{Risk-Based Testing (RBT)}. Największa uwaga oraz priorytet wykonania testów zostaną skierowane na moduły krytyczne biznesowo oraz mechanizmy bezpieczeństwa.
+
+\subsection{Poziom automatyzacji}
+\begin{itemize}
+    \item \textbf{Testy API (REST):} Zautomatyzowane za pomocą narzędzia Postman.
+    \item \textbf{Testy UI E2E:} Automatyzacja kluczowych scenariuszy za pomocą Cypress.
+    \item \textbf{Testy Manualne:} Testy eksploracyjne, testy użyteczności oraz skomplikowane scenariusze brzegowe.
+\end{itemize}
+
+\subsection{Kryteria wejścia i wyjścia}
+
+\subsubsection*{Kryteria Wejścia:}
+\begin{itemize}
+    \item Kod źródłowy udostępniony na \href{https://github.com/q86865511/ERPSystem}{repozytorium}.
+    \item Wszystkie testy jednostkowe przechodzą pomyślnie ($100\%$ pass rate).
+    \item Środowisko testowe jest skonfigurowane, a baza danych zasilona danymi startowymi.
+    \item Plan testów oraz scenariusze zostały zweryfikowane i zatwierdzone.
+\end{itemize}
+
+\subsubsection*{Kryteria Wyjścia:}
+\begin{itemize}
+    \item Minimum $99\%$ zaplanowanych testów o priorytecie Krytycznym i Wysokim zostało wykonanych.
+    \item Brak otwartych defektów o priorytecie \textbf{Bloker} i \textbf{Krytyczny}.
+    \item Minimum $90\%$ testów zakończonych wynikiem Pozytywnym (Pass).
+    \item Akceptacja Raportu Końcowego z Testów przez prowadzącego zajęcia.
+\end{itemize}
+
+\subsection{Klasyfikacja defektów}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Priorytet / Severity} & \textbf{Opis} \\
+\midrule
+\textbf{P1 - Bloker} & System nie działa, kluczowa funkcja jest niedostępna, brak obejścia.\\
+\textbf{P2 - Krytyczny} & Poważny błąd biznesowy (np. błędne cen/podatków), trudne obejście. \\
+\textbf{P3 - Średni} & Błąd funkcjonalny w mniej istotnej części, łatwy do obejścia. \\
+\textbf{P4 - Niski} & Usterki kosmetyczne, literówki, błędy layoutu. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Miary i Metryki Testowe}
+\begin{itemize}
+    \item \textbf{Pass Rate:} 
+    \begin{equation*}
+        \frac{\text{Liczba testów Pozytywnych}}{\text{Liczba testów Wykonanych}} \times 100\%
+    \end{equation*}
+    \item \textbf{Gęstość Defektów:} \begin{equation*}
+        \frac{\text{Liczba zgłoszonych defektów na moduł}}{\text{1000 Linii Kodu}}
+    \end{equation*}.
+    \item \textbf{Wskaźnik Wykrywalności Defektów:} 
+    \begin{equation*}
+        \frac{\text{Liczba defektów znalezionych po wydaniu}}{\text{Całkowita liczba defektów}}
+    \end{equation*}
+\end{itemize}
+
+\section{Artefakty z procesu testowego}
+
+W wyniku procesu testowego powstaną następujące dokumenty i artefakty:
+\begin{enumerate}
+    \item \textbf{Plan Testów (niniejszy dokument)}
+    \item \textbf{Zestaw testów integracyjnych}
+    \item \textbf{Zestaw testów Interfejsu Użytkownika}
+    \item \textbf{Zestaw testów BDD}
+    \item \textbf{Raporty Końcowy}
+\end{enumerate}
+
+\section{Opis środowiska testowego}
+Przewidziane jest ujednolicone środowisko testowe dla członków zespołu.\\
+Specyfikacja środowiska testowego:
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Komponent} & \textbf{Specyfikacja} \\
+\midrule
+\textbf{Serwer API} & Docker container, Node.js \\
+\textbf{Baza Danych} & PostgreSQL 16 \\
+\textbf{Przeglądarki} & Mozilla Firefox, Google Chrome \\
+\textbf{Narzędzia} & Postman (API), Cypress \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Harmonogram testowania}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{Faza / Zadanie} & \textbf{Czas trwania} & \textbf{Kamień milowy} \\
+\midrule
+\textbf{Faza 1: Planowanie} & Tydzień 1-2 & Plan Testów. \\
+\textbf{Faza 2: API} & Tydzień 3-4 & Testy API. \\
+\textbf{Faza 3: UI} & Tydzień 5-6 & Testy UI. \\
+\textbf{Faza 4: BDD / Regresja} & Tydzień 7-8 & Testy BDD. \\
+\textbf{Faza 5: Raport} & Tydzień 9-10 & Raport Końcowy z Testów. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implementacja testów}
+
+\subsection*{Organizacja kodu testowego:}
+\begin{itemize}
+    \item Skrypty testowe będą przechowywane w tym samym repozytorium w katalogu \texttt{/tests}.
+    \item Podział katalogów:
+    \begin{itemize}
+        \item \texttt{/tests/api} - kolekcja i skrypty do testów API REST.
+        \item \texttt{/tests/UI} - skrypty testowe interfejsu użytkownika.
+        \item \texttt{/tests/BDD} - scenariusze testów obciążeniowych.
+    \end{itemize}
+\end{itemize}
+
+\subsection*{Konwencja nazewnictwa:}
+\begin{itemize}
+    \item Pliki testowe: \texttt{[Moduł]\_[Funkcjonalność].java}
+    \item Przypadki testowe: \texttt{[Metoda]\_[Opis testu]} 
+\end{itemize}
+
+
+\section{Lista scenariuszy testowych}
+
+Poniższa lista przedstawia zestaw scenariuszy testowych zweryfikowanych pod kątem architektury oraz modułów funkcjonalnych systemu Manufacturing ERP. Każdy scenariusz określa warunki wstępne, kroki do wykonania oraz oczekiwany rezultat zgodnie ze specyfikacją systemu.
+
+```latex
+\subsection{Testy Integracyjne API (Postman)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{ID} & \textbf{Moduł} & \textbf{Tytuł / Scenariusz} & \textbf{Oczekiwany rezultat} \\
+\midrule
+\textbf{API-IAM-01} & \texttt{iam} & Poprawne uwierzytelnienie użytkownika i generacja tokena JWT. & Zwrócenie statusu \texttt{200 OK}, tokena JWT oraz ciasteczka refresh token. \\
+\midrule
+\textbf{API-IAM-02} & \texttt{iam} & Odmowa dostępu do zasobu chronionego bez nagłówka \texttt{Authorization}. & Zwrócenie statusu \texttt{401 Unauthorized}. \\
+\midrule
+\textbf{API-INV-01} & \texttt{inventory} & Weryfikacja utworzenia ruchu magazynowego. & Utworzenie niemodyfikowalnego wpisu subledgera. \\
+\midrule
+\textbf{API-INV-02} & \texttt{inventory} & Weryfikacja średniej ruchomej. & Sprawdzenie, czy średnia ruchoma jest liczbą. \\
+\midrule
+\textbf{API-INV-03} & \texttt{inventory} & Brak wymaganego pola. & Zwrócenie statusu \texttt{400 Bad Request} oraz sprawdzenie, czy błąd zawiera frazę \texttt{must not be null}. \\
+\midrule
+\textbf{API-PUR-01} & \texttt{purchasing} & Przyjęcie towaru i rejestracja faktury. & Zwiększenie stanu magazynowego. \\
+\midrule
+\textbf{API-SAL-01} & \texttt{sales} & Realizacja wydania i wystawienie faktury. & Rozpoznanie przychodu w momencie wystawienia faktury. \\
+\midrule
+\textbf{API-PRD-01} & \texttt{manufacturing} & Pobranie surowców na zlecenie oraz przyjęcie wyrobu gotowego. & Rozliczenie kosztów i przyjęcie wyrobu gotowego według rzeczywistego kosztu. \\
+\midrule
+\textbf{API-PAY-01} & \texttt{payments} & Rejestracja wpłaty klienta i alokacja do należności. & Zmiana statusu faktury oraz aktualizacja salda na koncie kontrolnym. \\
+\midrule
+\textbf{API-HR-01} & \texttt{hr} & Wyliczenie listy płac i automatyczne zaksięgowanie na konta. & Zaksięgowanie zbilansowanego wpisu w module księgowym. \\
+\midrule
+\textbf{API-SAL-02} & \texttt{sales} & Weryfikacja księgowania faktury sprzedaży. Kontrola salda próbnego przed i po wystawieniu faktury. & Sprawdzenie poprawności dekretacji faktury sprzedaży oraz zachowania bilansu księgowego. \\
+\midrule
+\textbf{API-PRD-02} & \texttt{manufacturing} & Weryfikacja przyjęcia wyrobu gotowego po zakończeniu zlecenia. & Sprawdzenie poprawności rozliczenia kosztu rzeczywistego oraz wartości przyjętego zapasu. \\
+\midrule
+\textbf{API-PAY-02} & \texttt{payments} & Weryfikacja rozliczenia pozostałej części wpłaty. & Sprawdzenie poprawnej alokacji wpłaty, zamknięcia należności oraz aktualizacji sald księgowych. \\
+\midrule
+\textbf{API-HR-02} & \texttt{hr} & Weryfikacja zaksięgowania listy płac.  & Sprawdzenie poprawności automatycznego księgowania listy płac oraz zachowania bilansu księgowego. \\
+\midrule
+\textbf{API-HR-03} & \texttt{hr} & Pobranie nieistniejącego ID. & Otrzymanie statusu \texttt{404 Not Found}. \\
+\midrule
+\textbf{API-AUD-01} & \texttt{audit} & Brak uprawnień administratora. & Otrzymanie statusu \texttt{403 Forbidden}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Testy Interfejsu Użytkownika E2E (Cypress)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{ID} & \textbf{Moduł} & \textbf{Tytuł / Scenariusz} & \textbf{Oczekiwany rezultat} \\
+\midrule
+\textbf{UI-FLOW-01} & \texttt{sales/inventory} & Cykl sprzedaży: Zamówienie $\rightarrow$ Wydanie $\rightarrow$ Faktura $\rightarrow$ Zapis do PDF. & Poprawna zmiana statusów. \\ \midrule
+\textbf{UI-HR-01} & \texttt{hr} & Przepływ wniosku urlopowego: Złożenie wniosku przez pracownika $\rightarrow$ Akceptacja menedżera. & Aktualizacja wskaźników na dashboardzie HR oraz zmiana statusu wniosku. \\ \midrule
+\textbf{UI-AI-01} & \texttt{assistant} & Weryfikacja AI Copilot. & Wygenerowanie propozycji dokumentu przez LLM, oczekiwanie na kliknięcie zgody przez użytkownika przed zapisem. \\ \midrule
+\textbf{UI-PRD-01} & \texttt{manufacturing} & Przepływ produkcji: Utworzenie zlecenia $\rightarrow$ Zwolnienie $\rightarrow$ Pobranie surowców $\rightarrow$ Przyjęcie wyrobu gotowego. & Poprawna zmiana statusu zlecenia na „Done”, wykazanie zużycia surowców oraz kosztu komponentów. \\ \midrule
+\textbf{UI-PAY-01} & \texttt{payments} & Częściowa wpłata klienta: Wybór faktury $\rightarrow$ Rejestracja wpłaty $\rightarrow$ Alokacja do należności. & Wpłata przypisana do właściwej faktury, zmiana jej statusu na „Partially settled” oraz aktualizacja otwartego salda. \\ \midrule
+\textbf{UI-HR-02} & \texttt{hr} & Przepływ listy płac: Wybór okresu $\rightarrow$ Wyliczenie listy płac $\rightarrow$ Zaksięgowanie. & Utworzenie listy płac ze sprawdzonymi kwotami, zmiana statusu na „Posted” oraz przypisanie numeru wpisu księgowego. \\ \midrule
+\textbf{UI-PUR-01} & \texttt{purchasing} & Zakup i przyjęcie dostawy: Utworzenie zamówienia zakupu $\rightarrow$ Potwierdzenie zamówienia $\rightarrow$ Przyjęcie towaru do magazynu. & Poprawna zmiana statusu zamówienia, zarejestrowanie przyjęcia oraz wyświetlenie kosztu i powiązanego wpisu księgowego. \\ \midrule
+\textbf{UI-INV-01} & \texttt{inventory} & Korekta magazynowa: Wybór produktu i lokalizacji $\rightarrow$ Zwiększenie ilości $\rightarrow$ Zapis korekty. & Potwierdzenie korekty i powiązanego wpisu księgowego oraz zwiększenie ilości produktu w widoku stanu magazynowego. \\ \midrule
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scenariusze BDD (Behavior-Driven Development)}
+\subsubsection*{Scenariusz BDD-01: Cykl produkcyjny z rozliczeniem kosztów na kontach WIP}
+\textbf{Funkcjonalność:} Cykl produkcyjny z rozliczeniem kosztów na kontach WIP\\
+\textit{Jako Kierownik Produkcji:}\\
+Chcę zlecić produkcję wyrobu gotowego na podstawie BOM\\
+Aby zaktualizować stany surowców, wyrobów gotowych oraz konta księgowe\\
+\textbf{Scenariusz:} Pomyślne rozliczenie zlecenia\\
+Mając skonfigurowaną strukturę BOM dla produktu o SKU "FG-DEMO"\\
+Oraz wystarczającą ilość surowców na magazynie\\
+Gdy użytkownik loguje się jako "warehouse" z hasłem "warehouse"\\
+I użytkownik tworzy zlecenie produkcyjne dla produktu o SKU "FG-DEMO" w ilości 10\\
+I użytkownik zatwierdza zlecenie produkcyjne\\
+I użytkownik wydaje surowce z magazynu dla zlecenia\\
+Wtedy system przeksięguje wartość surowców na konto WIP "1320"\\
+I użytkownik kończy zlecenie produkcyjne w ilości 10\\
+Wtedy system przyjmuje wyrób gotowy na magazyn\\
+I konto przejściowe WIP jest zerowane\\
+I wartość zostaje przeniesiona na wyroby gotowe   
+
+\subsubsection*{Scenariusz BDD-02: Kontrola dostępu oparta na rolach i autoryzacja}
+\textbf{Funkcjonalność:} Kontrola dostępu oparta na rolach i autoryzacja\\
+\textit{Jako Pracownik Magazynu:}\\
+Chcę mieć dostęp wyłącznie do operacji magazynowych\\
+Aby operacje finansowe i zamknięcie okresu były chronione przed nieuprawnioną modyfikacją\\
+\textbf{Scenariusz:} Próba ręcznego zamknięcia okresu fiskalnego przez Magazyniera\\
+Mając zalogowanego użytkownika z rolą "warehouse" z hasłem "warehouse"\\
+Gdy użytkownik wysyła żądanie zamknięcia okresu do "/api/ledger/fiscal-years/2026/periods/1/close"\\
+Wtedy system odrzuca żądanie zwracając kod statusu 403\\
+I system zwraca komunikat o braku uprawnień
+
+\subsubsection*{Scenariusz BDD-03: Proces zakupowy i przyjęcie towaru do magazynu}
+\textbf{Funkcjonalność:} Proces zakupowy i przyjęcie towaru do magazynu\\
+\textit{Jako Pracownik Magazynu:}\\
+Chcę złożyć zamówienie zakupu i przyjąć dostawę surowców\\
+Aby uzupełnić stany magazynowe materiałów produkcyjnych\\
+\textbf{Scenariusz:} Przyjęcie dostawy surowców od dostawcy\\
+Mając dostawcę o kodzie "VEND-DEMO" oraz surowiec o SKU "RM-DEMO"\\
+Gdy użytkownik loguje się jako "warehouse" z hasłem "warehouse"\\
+I użytkownik tworzy zamówienie zakupu dla dostawcy "VEND-DEMO" na produkt "RM-DEMO" w ilości 10 po cenie 10\\
+I użytkownik zatwierdza zamówienie zakupu\\
+I użytkownik rejestruje przyjęcie towaru do magazynu\\
+Wtedy stan magazynowy surowca "RM-DEMO" zostaje powiększony   
+
+\subsubsection*{Scenariusz BDD-04: Proces sprzedaży i realizacja wydań magazynowych}
+\textbf{Funkcjonalność:} Proces sprzedaży i realizacja wydań magazynowych\\
+\textit{Jako Pracownik Działu Sprzedaży:}\\
+Chcę zarejestrować zamówienie sprzedaży i zrealizować dostawę wyrobów\\
+Aby zrealizować zapotrzebowanie klienta i pomniejszyć stan gotowych towarów\\
+\textbf{Scenariusz:} Rejestracja i wydanie zamówienia klienta\\
+Mając klienta o kodzie "CUST-DEMO" oraz wyrób gotowy o SKU "FG-DEMO"\\
+Gdy użytkownik loguje się jako "sales" z hasłem "sales"\\
+I użytkownik tworzy zamówienie sprzedaży dla klienta "CUST-DEMO" na produkt "FG-DEMO" w ilości 1 po cenie 50\\
+I użytkownik zatwierdza zamówienie sprzedaży\\
+Gdy użytkownik loguje się jako "warehouse" z hasłem "warehouse"\\
+I użytkownik realizuje dostawę wyrobów dla zamówienia sprzedaży\\
+Wtedy dostawa zostaje zarejestrowana ze statusem sukcesu   
+
+\subsubsection*{Scenariusz BDD-05: Korekta magazynowa i weryfikacja stanu zapasów}
+\textbf{Funkcjonalność:} Korekta magazynowa i weryfikacja stanu zapasów\\
+\textit{Jako Pracownik Magazynu:}\\
+Chcę zarejestrować korektę ilościową stanu towaru\\
+Aby uzgodnić stan faktyczny zapasów po inwentaryzacji\\
+\textbf{Scenariusz:} Wykonanie dodatniej korekty magazynowej\\
+Mając produkt o SKU "RM-DEMO"\\
+Gdy użytkownik loguje się jako "warehouse" z hasłem "warehouse"\\
+I użytkownik wykonuje korektę ilościową dla produktu "RM-DEMO" o wartość 5 z powodem "$INVENTORY_COUNT$"\\
+Wtedy system zapisuje korektę magazynową\\
+I stan magazynowy produktu "RM-DEMO" jest większy od zera   
+
+\subsubsection*{Scenariusz BDD-06: Weryfikacja spójności księgi głównej i bilansu}
+\textbf{Funkcjonalność:} Weryfikacja spójności księgi głównej i bilansu\\
+\textit{Jako Główny Księgowy:}\\
+Chcę zweryfikować zestawienie obrotów i sald księgi głównej\\
+Aby mieć pewność, że wszystkie operacje spełniają zasadę podwójnego zapisu\\
+\textbf{Scenariusz:} Zestawienie obrotów i sald jest zbilansowane\\
+Gdy użytkownik loguje się jako "accountant" z hasłem "accountant"\\
+I użytkownik pobiera zestawienie obrotów i sald\\
+Wtedy suma debetów w księdze głównej jest równa sumie kredytów\\
+I zestawienie obrotów i sald jest zbilansowane   
+
+\subsection{Testy Niefunkcjonalne (Wydajność, Bezpieczeństwo i Architektura)}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{ID} & \textbf{Typ} & \textbf{Opis testu} & \textbf{Kryterium akceptacji} \\
+\midrule
+NFN-PERF-01 & Wydajność & Test obciążeniowy raportu. & Czas odpowiedzi $< 2.0$ s przy transakcji. \\ \midrule
+NFN-SEC-01 & Bezpieczeństwo & Weryfikacja podatności w formularzach i filtrach API. & Brak podatności na SQL Injection itp. \\ \midrule
+NFN-SEC-02 & Bezpieczeństwo & Test wygasania tokena access JWT i cichej odnowy przez refresh cookie. & Wywołanie API po wygaśnięciu access tokena automatycznie odświeża sesję. \\ \midrule
+NFN-ARCH-01 & Architektura & Weryfikacja granic modułowych. & Brak bezpośrednich wywołań wewnętrznych pakietów między modułami (komunikacja tylko przez porty api). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

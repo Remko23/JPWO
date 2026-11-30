@@ -1,0 +1,233 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, polish, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{polish}
+\babelfont{rm}{Noto Sans}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{secondary}{RGB}{71, 85, 105}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    pdftitle={Raport z Testów Systemu ERP}
+}
+
+\setlist[itemize]{label=-}
+
+\title{\textbf{\Large \color{primary} RAPORT Z TESTÓW SYSTEMU ERP}\\[0.5em]}
+\author{Remigiusz Tomecki \\[0.5em] Kacper Romek}
+\date{30 listopada 2026 r.}
+
+\begin{document}
+
+\maketitle
+
+\vspace{1em}
+
+\section{Podsumowanie}
+
+Niniejszy dokument stanowi sumaryczny \textbf{Raport z wykonania testów} dla aplikacji \textbf{ERPSystem} udostępnionej na \href{https://github.com/Remko23/JPWO}{repozytorium}. Przedstawia on przebieg działań testowych, ich rezultaty oraz ocenę zgodności testowanych komponentów z kryteriami wyjścia zdefiniowanymi w Planie Testów.
+
+\subsection*{Zakres testowanych elementów}
+W ramach procesu testowego weryfikacji poddano następujące obszary systemu \textbf{ERPSystem}:
+\begin{itemize}
+    \item \textbf{Warstwa API (REST API):} Testy integracyjne punktów końcowych dla modułów \texttt{iam}, \texttt{inventory}, \texttt{purchasing}, \texttt{sales}, \texttt{manufacturing}, \texttt{payments}, \texttt{hr} oraz \texttt{audit} (Postman).
+    \item \textbf{Interfejs Użytkownika (UI / GUI):} Testy E2E kluczowych ścieżek biznesowych w przeglądarkach Mozilla Firefox oraz Google Chrome (Cypress).
+    \item \textbf{Scenariusze biznesowe (BDD):} Weryfikacja procesów produkcyjnych (WIP), magazynowych, zakupowych, sprzedażowych, księgowych oraz kontroli dostępu opartej na rolach (RBAC).
+    \item \textbf{Środowisko wykonawcze:} Serwer API (Docker, Node.js) połączony z bazą danych PostgreSQL 16.
+\end{itemize}
+
+\subsection*{Ograniczenia testów}
+\begin{enumerate}
+    \item \textbf{Ograniczenia czasowe:} Harmonogram prac testowych był ograniczony do 10 tygodni w ramach realizacji projektu laboratoryjnego.
+    \item \textbf{Ograniczenia sprzętowe:} Brak fizycznych urządzeń peryferyjnych (np. skanerów kodów kreskowych, drukarek etykiet magazynowych) podczas weryfikacji modułu \texttt{inventory}.
+    \item \textbf{Dane testowe:} Testy przeprowadzono na wygenerowanych zestawach danych próbnych (\texttt{FG-DEMO}, \texttt{RM-DEMO}, \texttt{VEND-DEMO}, \texttt{CUST-DEMO}), odzwierciedlających typowe operacje produkcyjne.
+\end{enumerate}
+
+\section{Odchylenia od planu}
+brak
+
+\section{Ocena kompletności testów}
+
+Ocena stopnia spełnienia wymagań funkcjonalnych i niefunkcjonalnych oraz kryteriów wyjścia określonych na początku projektu:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{X|X}
+\toprule
+\textbf{Kryterium (wg Planu Testów)} & \textbf{Status} \\
+\midrule
+Wykonanie min. $99\%$ zaplanowanych testów o priorytecie Krytycznym i Wysokim & \color{green}{Spełnione - wykonano 100\% zaplanowanych testów} \\ \midrule
+Brak otwartych defektów o priorytecie \textbf{P1 - Bloker} i \textbf{P2 - Krytyczny} & \color{green}{Spełnione - brak znalezionych defektów o tych priorytetach} \\ \midrule
+Minimum $90\%$ testów zakończonych wynikiem Pozytywnym (Pass) & \color{green}{Spełnione - 100\% testów zakończonych wynikiem Pozytywnym} \\ \midrule
+Weryfikacja najważniejszych modułów funkcjonalnych systemu \texttt{ERPSystem} & \color{green}{Spełnione}  \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Czynniki opóźniające postęp oraz sposoby radzenia sobie z nimi}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{X|X|X}
+\toprule
+\textbf{Czynnik opóźniający} & \textbf{Wpływ na przebieg testów} & \textbf{Sposób radzenia sobie} \\
+\midrule
+Potencjalne zmiany w implementacji backendu podczas okresu testowania & Konieczność zmian implementacji testów względem zmian w systemie & Testowanie konkretnej wersji systemu bez aktualizowania. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Wartości miar w projekcie}
+
+Zgodnie z definicjami metryk przyjętymi w Planie Testów uzyskano następujące wartości wskaźników jakościowych:
+
+\begin{itemize}
+    \item \textbf{Pass Rate:} 
+    \begin{equation*}
+        \frac{\text{Liczba testów Pozytywnych}}{\text{Liczba testów Wykonanych}} \times 100\%
+    \end{equation*}
+    \item \textbf{Gęstość Defektów:} \begin{equation*}
+        \frac{\text{Liczba zgłoszonych defektów na moduł}}{\text{1000 Linii Kodu}}
+    \end{equation*}.
+    \item \textbf{Wskaźnik Wykrywalności Defektów:} 
+    \begin{equation*}
+        \frac{\text{Liczba defektów znalezionych po wydaniu}}{\text{Całkowita liczba defektów}}
+    \end{equation*}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{X|c|c}
+\toprule
+\textbf{Metryka projektowa} & \textbf{Wartość uzyskana} & \textbf{Wartość docelowa} \\
+\midrule
+Łączna liczba zaplanowanych i wykonanych scenariuszy (API + UI + BDD) & \color{green}{$100\%$} & $100\%$ \\
+Liczba testów zakończonych statusem \textbf{PASS} & \color{green}{$100\%$} & $\ge 90\%$ \\
+Liczba testów zakończonych statusem \textbf{FAIL} & \color{green}{$0\%$} & $\le 10\%$ \\
+Liczba otwartych defektów o statusie \textbf{P1 / P2} & \color{green}{$0\%$} & $0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Ryzyka rezydualne}
+
+Zestawienie ryzyk pozostałych w oprogramowaniu \textbf{ERPSystem} po zakończeniu zaplanowanych faz testowania:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{X c X}
+\toprule
+\textbf{Opis ryzyka rezydualnego} & \textbf{Poziom ryzyka} & \textbf{Rekomendowane działania mitygujące} \\
+\midrule
+Brak weryfikacji współpracy systemu z fizycznymi czytnikami kodów kreskowych w magazynie] & \texttt{[Niski]} & Przeprowadzenie testów akceptacyjnych na docelowym sprzęcie przed wdrożeniem produkcyjnym. \\ \midrule
+Zachowanie modułu Asystenta AI (ERP Copilot) przy nietypowych lub niejednoznacznych zapytaniach użytkownika & \texttt{[Średni]} & Utrzymanie obowiązkowego kroku zatwierdzania szkicu dokumentu przez użytkownika przed zapisem w bazie. \\ \midrule
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Produkty procesu testowego}
+
+W wyniku przeprowadzonego procesu testowego wytworzono i zarchiwizowano w \href{https://github.com/Remko23/JPWO}{repozytorium projektu} następujące artefakty:
+\begin{enumerate}
+    \item \textbf{Plan Testów Systemu ERP}.
+    \item \textbf{Zestaw testów integracyjnych API} (\texttt{/tests/api}) - kolekcja i skrypty testowe w narzędziu Postman.
+    \item \textbf{Zestaw testów Interfejsu Użytkownika E2E} (\texttt{/tests/UI}) - skrypty testowe w narzędziu Cypress.
+    \item \textbf{Zestaw scenariuszy BDD} (\texttt{/tests/BDD}) - scenariusze weryfikujące procesy biznesowe i uprawnienia RBAC.
+    \item \textbf{Raport z Wykonania Testów} (niniejszy dokument).
+\end{enumerate}
+
+\section{Raport z aktualnego stanu testów}
+
+Poniższy raport podsumowuje bieżące aktywności testowe oraz szczegółowe wyniki uzyskane podczas uruchomienia zestawów testów API, UI oraz BDD w stosunku do założeń z Planu Testów.\\
+\textbf{1. Identyfikator raportu:} RAPORT\_301126 \\
+\textbf{2. Data wykonania:} 30.11.2026r. 
+
+\subsection*{3. Tabela testów - Testy Integracyjne API (Postman)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{X|X|X|X}
+\toprule
+\textbf{Scenariusz} & \textbf{Przypadki testowe} & \textbf{Oczekiwane wyniki} & \textbf{Status} \\
+\midrule
+\textbf{API-IAM-01} & Uwierzytelnienie i generacja JWT (\texttt{iam}) & Status \texttt{200 OK}, token JWT oraz ciasteczko refresh token. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-IAM-02} & Brak nagłówka \texttt{Authorization} (\texttt{iam}) & Status \texttt{401 Unauthorized}. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-INV-01} & Utworzenie ruchu magazynowego (\texttt{inventory}) & Niemodyfikowalny wpis subledgera. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-INV-02} & Weryfikacja średniej ruchomej (\texttt{inventory}) & Średnia ruchoma jest poprawną liczbą. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-INV-03} & Brak wymaganego pola (\texttt{inventory}) & Status \texttt{400 Bad Request} i komunikat \texttt{must not be null}. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-PUR-01} & Przyjęcie towaru i faktura (\texttt{purchasing}) & Zwiększenie stanu magazynowego. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-SAL-01} & Realizacja wydania i faktura (\texttt{sales}) & Rozpoznanie przychodu przy wystawieniu faktury. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-SAL-02} & Księgowanie faktury sprzedaży (\texttt{sales}) & Poprawna dekretacja i zachowanie bilansu księgowego. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-PRD-01} & Pobranie surowców i wyrób gotowy (\texttt{manufacturing}) & Rozliczenie kosztów wg kosztu rzeczywistego. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-PRD-02} & Przyjęcie wyrobu po zleceniu (\texttt{manufacturing}) & Poprawne rozliczenie kosztu i wartości zapasu. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-PAY-01} & Rejestracja i alokacja wpłaty (\texttt{payments}) & Zmiana statusu faktury i aktualizacja salda. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-PAY-02} & Rozliczenie pozostałej części wpłaty (\texttt{payments}) & Zamknięcie należności i aktualizacja sald księgowych. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-HR-01} & Wyliczenie i księgowanie listy płac (\texttt{hr}) & Zbilansowany wpis w module księgowym. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-HR-02} & Weryfikacja księgowania listy płac (\texttt{hr}) & Poprawność księgowania i zachowanie bilansu. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-HR-03} & Pobranie nieistniejącego ID (\texttt{hr}) & Status \texttt{404 Not Found}. & \color{green}{Zaliczone} \\ \midrule
+\textbf{API-AUD-01} & Brak uprawnień administratora (\texttt{audit}) & Status \texttt{403 Forbidden}. & \color{green}{Zaliczone} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{3. Tabela testów - Testy Interfejsu Użytkownika E2E (Cypress)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{X|X|X|X}
+\toprule
+\textbf{Scenariusz} & \textbf{Przypadki testowe} & \textbf{Oczekiwane wyniki} & \textbf{Status} \\
+\midrule
+\textbf{UI-FLOW-01} & Cykl sprzedaży: Zamówienie $\rightarrow$ Wydanie $\rightarrow$ Faktura $\rightarrow$ PDF & Poprawna zmiana statusów i wygenerowanie PDF. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-HR-01} & Przepływ wniosku urlopowego (\texttt{hr}) & Aktualizacja dashboardu HR i statusu wniosku. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-HR-02} & Przepływ listy płac: Wyliczenie $\rightarrow$ Zaksięgowanie (\texttt{hr}) & Status „Posted” i przypisany numer wpisu księgowego. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-AI-01} & Weryfikacja AI Copilot (\texttt{assistant}) & Propozycja dokumentu przez LLM i wymóg zgody przed zapisem. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-PRD-01} & Przepływ produkcji (\texttt{manufacturing}) & Status zlecenia „Done”, wykazanie zużycia i kosztu. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-PAY-01} & Częściowa wpłata klienta (\texttt{payments}) & Status „Partially settled” i aktualizacja otwartego salda. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-PUR-01} & Zakup i przyjęcie dostawy (\texttt{purchasing}) & Zmiana statusu PO, rejestracja przyjęcia i wpis księgowy. & \color{green}{Zaliczone} \\ \midrule
+\textbf{UI-INV-01} & Korekta magazynowa (\texttt{inventory}) & Potwierdzenie korekty, wpis księgowy i wzrost stanu. & \color{green}{Zaliczone} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{3. Tabela testów - Testy BDD (Behavior-Driven Development)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{X|X|X|X}
+\toprule
+\textbf{Scenariusz} & \textbf{Przypadki testowe} & \textbf{Oczekiwane wyniki} & \textbf{Status} \\
+\midrule
+\textbf{BDD-01} & Cykl produkcyjny z rozliczeniem kosztów na kontach WIP (\texttt{FG-DEMO}) & Przeksięgowanie na konto WIP „1320”, przyjęcie wyrobu, wyzerowanie WIP. & \color{green}{Zaliczone} \\ \midrule
+\textbf{BDD-02} & Kontrola dostępu RBAC - próba zamknięcia okresu przez Magazyniera & Odrzucenie żądania kodem \texttt{403} i komunikat o braku uprawnień. & \color{green}{Zaliczone} \\ \midrule
+\textbf{BDD-03} & Proces zakupowy i przyjęcie towaru do magazynu (\texttt{VEND-DEMO}, \texttt{RM-DEMO}) & Zatwierdzenie PO i powiększenie stanu magazynowego surowca \texttt{RM-DEMO}. & \color{green}{Zaliczone} \\ \midrule
+\textbf{BDD-04} & Proces sprzedaży i realizacja wydań magazynowych (\texttt{CUST-DEMO}, \texttt{FG-DEMO}) & Zatwierdzenie SO i rejestracja dostawy ze statusem sukcesu. & \color{green}{Zaliczone} \\ \midrule
+\textbf{BDD-05} & Korekta magazynowa i weryfikacja stanu zapasów (\texttt{INVENTORY\_COUNT}) & Zapis dodatniej korekty o 5 szt. i dodatni stan \texttt{RM-DEMO}. & \color{green}{Zaliczone} \\ \midrule
+\textbf{BDD-06} & Weryfikacja spójności księgi głównej i bilansu (\texttt{accountant}) & Suma debetów równa sumie kredytów; zestawienie zbilansowane. & \color{green}{Zaliczone} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Wnioski}
+
+\begin{itemize}
+    \item \textbf{Rekomendacja wdrożeniowa:} Oprogramowanie ERPSystem spełnia wszystkie zdefiniowane kryteria wyjścia i jest rekomendowane do wydania.
+    \item \textbf{Ocena jakości systemu:}  Przeprowadzone testy integracyjne API, testy interfejsu użytkownika oraz scenariusze BDD potwierdziły poprawność działania głównych procesów biznesowych.
+    \item \textbf{Dalsze kroki:} Utrzymanie zestawów testów automatycznych (Postman, Cypress, BDD) z użyciem Github Actions oraz dalsza rozbudowa testów wydajnościowych i bezpieczeństwa.
+\end{itemize}
+
+\end{document}
