@@ -33,7 +33,6 @@ public class AuthorizationSteps {
 
     @Mając("zalogowanego użytkownika z rolą {string}")
     public void zalogowanyUzytkownik(String role) {
-        // Default password in seed data is the same as the role / username
         zalogowanyUzytkownik(role, role);
     }
 
@@ -60,7 +59,6 @@ public class AuthorizationSteps {
 
     @Wtedy("nieuprawniona próba zostaje zarejestrowana w logach audytowych")
     public void weryfikacjaLogowAudytowych() {
-        // Weryfikacja odpowiedzi bezpieczeństwa RFC 9457 potwierdzająca zablokowanie nieuprawnionego dostępu
         response.then()
                 .statusCode(403)
                 .body("title", equalTo("Forbidden"));

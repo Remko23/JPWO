@@ -30,7 +30,6 @@ public class ProductionState {
     public String workOrderStatus;
     public String finishedSku;
 
-    // Purchasing & Sales state
     public Long lastPoId;
     public Long lastPoLineId;
     public Long lastSoId;
@@ -51,7 +50,6 @@ public class ProductionState {
         return this.authToken;
     }
 
-    /** Resolves an item id by SKU via GET /api/masterdata/items/by-sku?sku=... */
     public Long findItemIdBySku(String sku) {
         Response resp = given()
                 .header("Authorization", authToken)
@@ -61,7 +59,6 @@ public class ProductionState {
         return resp.jsonPath().getLong("id");
     }
 
-    /** Resolves a partner id by code via GET /api/masterdata/partners */
     public Long findPartnerIdByCode(String code) {
         Response resp = given()
                 .header("Authorization", authToken)
@@ -77,7 +74,6 @@ public class ProductionState {
         throw new AssertionError("no partner with code " + code);
     }
 
-    /** Finds the first ACTIVE BOM whose parentItemId equals the given item id. */
     public Long findActiveBomIdForItem(Long itemId) {
         Response resp = given()
                 .header("Authorization", authToken)

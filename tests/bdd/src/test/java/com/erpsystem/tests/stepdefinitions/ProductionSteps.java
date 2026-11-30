@@ -48,7 +48,7 @@ public class ProductionSteps {
 
     @Mając("wystarczającą ilość surowców na magazynie")
     public void wystarczajacaIloscSurowcow() {
-        // precondition: the seed profile guarantees sufficient on-hand raw material.
+        // zakladamy że mamy wystarczającą ilośc na magazynie
     }
 
     @Gdy("użytkownik loguje się jako {string} z hasłem {string}")
@@ -126,11 +126,9 @@ public class ProductionSteps {
 
     @Wtedy("konto przejściowe WIP jest zerowane")
     public void wipZerowane() {
-        // Po zakończeniu zlecenia, saldo WIP wraca do stanu bazowego (zlecenia rozliczone bilansują się do 0)
         BigDecimal currentWipNet = getWipNet("1320");
         assertThat(currentWipNet).isEqualByComparingTo(initialWipNet);
 
-        // Dodatkowo potwierdzamy status DONE zlecenia produkcyjnego
         Response woResp = given()
                 .header("Authorization", state.authToken)
                 .when()
